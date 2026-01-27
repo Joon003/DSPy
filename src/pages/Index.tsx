@@ -170,23 +170,45 @@ const Index = () => {
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-semibold text-sm">AI</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
+                <span className="text-primary-foreground font-semibold text-sm">AI</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-semibold text-foreground text-sm">Prompt-Free AI Agent</span>
+                <span className="text-[10px] text-muted-foreground hidden sm:block">Rule-Driven • Automatically Optimized</span>
+              </div>
             </div>
-            <span className="font-semibold text-foreground">Prompt-Free Agent</span>
           </div>
-          <nav className="hidden md:flex items-center gap-6 text-sm">
+          
+          <nav className="hidden lg:flex items-center gap-6 text-sm">
+            <a href="#" className="text-foreground font-medium hover:text-primary transition-colors">
+              Dashboard
+            </a>
+            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              Tasks
+            </a>
+            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              Metrics
+            </a>
             <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
               Documentation
             </a>
-            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-              Examples
-            </a>
-            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-              Support
-            </a>
           </nav>
+
+          <div className="flex items-center gap-4">
+            {/* Status Indicator */}
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent border border-border">
+              <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-xs text-muted-foreground">System Active</span>
+            </div>
+            
+            {/* User Profile */}
+            <button className="h-8 w-8 rounded-full bg-muted flex items-center justify-center hover:bg-accent transition-colors">
+              <span className="text-xs font-medium text-muted-foreground">U</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -213,14 +235,35 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border mt-auto">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>© 2026 Prompt-Free AI Agent. Built for reliable, explainable AI.</p>
-            <div className="flex items-center gap-6">
-              <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
-              <a href="#" className="hover:text-foreground transition-colors">Terms</a>
-              <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+      <footer className="border-t border-border mt-auto bg-card/30">
+        <div className="container mx-auto px-4 py-10">
+          <div className="flex flex-col gap-6">
+            {/* Descriptive Line */}
+            <p className="text-sm text-muted-foreground text-center max-w-2xl mx-auto">
+              A prompt-free AI system powered by synthetic rules, automatic test cases, and closed-loop optimization.
+            </p>
+            
+            {/* Links */}
+            <div className="flex flex-wrap items-center justify-center gap-6 text-sm">
+              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                About
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                Architecture
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                Privacy Policy
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                Contact
+              </a>
+            </div>
+            
+            {/* Version & Copyright */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-muted-foreground/60">
+              <span>© 2026 Prompt-Free AI Agent</span>
+              <span className="hidden sm:block">•</span>
+              <span>MVP v1.0</span>
             </div>
           </div>
         </div>
