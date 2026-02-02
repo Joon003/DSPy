@@ -1,40 +1,59 @@
-# Welcome to your Lovable project
+# Aura AI - Prompt-Free AI Agent
 
-## Project info
+A full-stack application combining a React/TypeScript frontend with a DSPy-powered FastAPI backend for intelligent content generation.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Project Overview
 
-## How can I edit this code?
+This project integrates:
+- **Frontend**: React + Vite + TypeScript + TailwindCSS + shadcn-ui
+- **Backend**: FastAPI + DSPy + Ollama (AI Agent Optimizer)
 
-There are several ways of editing your application.
+## Quick Start
 
-**Use Lovable**
+### Prerequisites
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- Node.js 18+ and npm
+- Python 3.8+
+- [Ollama](https://ollama.ai/) installed and running
+- Llama3.2:3b model: `ollama pull llama3.2:3b`
 
-Changes made via Lovable will be committed automatically to this repo.
+### Installation
 
-**Use your preferred IDE**
+1. **Clone and navigate to the project:**
+   ```sh
+   cd c:\Users\Bhanu Srivastava\Desktop\Projects\aura-ai
+   ```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+2. **Install frontend dependencies:**
+   ```sh
+   npm install
+   ```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+3. **Install backend dependencies:**
+   ```sh
+   cd dspy
+   backend\venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-Follow these steps:
+### Running the Application
 
+**Terminal 1 - Start Backend:**
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+cd dspy
+start_backend.bat
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+**Terminal 2 - Start Frontend:**
+```sh
 npm run dev
 ```
+
+- **Frontend**: http://localhost:8080
+- **Backend API**: http://localhost:8000
+- **API Docs**: http://localhost:8000/docs
+
+For detailed setup and troubleshooting, see [INTEGRATION.md](INTEGRATION.md).
 
 **Edit a file directly in GitHub**
 
