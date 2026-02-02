@@ -19,6 +19,13 @@ interface ResultsViewProps {
     accuracy: number;
     iterations: number;
     topViolatedRule: string | null;
+    iterationHistory?: Array<{
+      iteration: number;
+      output: string;
+      score: number;
+      violations: string[];
+      accuracy: number;
+    }>;
   };
   onBack: () => void;
   onNewTask: () => void;
@@ -80,6 +87,7 @@ export function ResultsView({ task, results, onBack, onNewTask }: ResultsViewPro
         rules={results.rules}
         accuracy={results.accuracy}
         iterations={results.iterations}
+        iterationHistory={results.iterationHistory}
       />
 
       {/* Human Review */}

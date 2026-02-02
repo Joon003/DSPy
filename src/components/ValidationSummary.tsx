@@ -1,5 +1,11 @@
-import { CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, XCircle, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 interface Rule {
   name: string;
@@ -7,13 +13,23 @@ interface Rule {
   description?: string;
 }
 
+interface IterationDetail {
+  iteration: number;
+  output: string;
+  score: number;
+  violations: string[];
+  accuracy: number;
+}
+
 interface ValidationSummaryProps {
   rules: Rule[];
   accuracy: number;
   iterations: number;
+  iterationHistory?: IterationDetail[];
 }
 
-export function ValidationSummary({ rules, accuracy, iterations }: ValidationSummaryProps) {
+export function ValidationSummary({ rules, accuracy, iterations, iterationHistory }: ValidationSummaryProps) {
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const passedRules = rules.filter((r) => r.passed);
   const failedRules = rules.filter((r) => !r.passed);
 
@@ -89,6 +105,87 @@ export function ValidationSummary({ rules, accuracy, iterations }: ValidationSum
           </div>
         </div>
       </div>
+
+      {/* Iteration History Dropdown */}
+      {iterationHistory && iterationHistory.length > 0 && (
+        <Collapsible open={isHistoryOpen} onOpenChange={setIsHistoryOpen}>
+          <CollapsibleTrigger className="w-full">
+            <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:bg-accent transition-colors cursor-pointer">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-foreground">
+                  Iteration History ({iterationHistory.length} attempts)
+                </span>
+              </div>
+              {isHistoryOpen ? (
+                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              )}
+            </div>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="mt-4 space-y-3">
+              {iterationHistory.map((iteration) => (
+                <div
+                  key={iteration.iteration}
+                  className="rounded-lg border border-border bg-card p-4 space-y-3"
+                >
+                  {/* Iteration Header */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground">
+                        Iteration {iteration.iteration}
+                      </span>
+                      <div className={cn(
+                        "px-2 py-0.5 rounded text-xs font-medium",
+                        iteration.accuracy >= 80
+                          ? "bg-success/10 text-success"
+                          : iteration.accuracy >= 50
+                            ? "bg-warning/10 text-warning"
+                            : "bg-destructive/10 text-destructive"
+                      )}>
+                        {iteration.accuracy}% Accuracy
+                      </div>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      Score: {iteration.score}
+                    </span>
+                  </div>
+
+                  {/* Violations */}
+                  {iteration.violations.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        Violations ({iteration.violations.length}):
+                      </span>
+                      <div className="space-y-1">
+                        {iteration.violations.map((violation, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-2 text-xs text-destructive"
+                          >
+                            <XCircle className="h-3 w-3 mt-0.5 shrink-0" />
+                            <span>{violation}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Output Preview */}
+                  <div className="space-y-1">
+                    <span className="text-xs font-medium text-muted-foreground">Full Output:</span>
+                    <div className="text-xs text-foreground bg-muted p-3 rounded max-h-96 overflow-y-auto whitespace-pre-wrap font-mono">
+                      {iteration.output}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </div>
   );
 }
