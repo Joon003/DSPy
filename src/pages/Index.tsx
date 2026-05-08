@@ -6,6 +6,7 @@ import { ResultsView } from "@/components/ResultsView";
 import { apiService, TaskRequest } from "@/services/api";
 import { taskStorageService } from "@/services/taskStorage";
 import { useToast } from "@/hooks/use-toast";
+import Header from "@/components/Header";
 
 type View = "welcome" | "create" | "results";
 
@@ -119,50 +120,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg overflow-hidden">
-                <img src="/logo.png" alt="DSPy Logo" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-semibold text-foreground text-sm">DSPy- Beyond Prompting</span>
-                <span className="text-[10px] text-muted-foreground hidden sm:block">Rule-Driven • Automatically Optimized</span>
-              </div>
-            </div>
-          </div>
-
-          <nav className="hidden lg:flex items-center gap-6 text-sm">
-            <a href="#" className="text-foreground font-medium hover:text-primary transition-colors">
-              Dashboard
-            </a>
-            <Link to="/tasks" className="text-muted-foreground hover:text-foreground transition-colors">
-              Tasks
-            </Link>
-            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-              Metrics
-            </a>
-            <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-              Documentation
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-4">
-            {/* Status Indicator */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent border border-border">
-              <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-xs text-muted-foreground">System Active</span>
-            </div>
-
-            {/* User Profile */}
-            <button className="h-8 w-8 rounded-full bg-muted flex items-center justify-center hover:bg-accent transition-colors">
-              <span className="text-xs font-medium text-muted-foreground">U</span>
-            </button>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-12 md:py-20">

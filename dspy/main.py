@@ -3,6 +3,19 @@ from fastapi.middleware.cors import CORSMiddleware
 import requests
 import uuid
 from typing import Dict, Any
+import os
+from dotenv import load_dotenv, find_dotenv
+
+# Load environment from the nearest .env (searches up the tree). This ensures
+# the project's .env at the repository root is found even if the server is
+# started from the `dspy` subfolder.
+load_dotenv(find_dotenv())
+
+# Diagnostic: print which LLM backend will be used at startup
+if os.getenv("GROQ_API_KEY"):
+    print("GROQ_API_KEY detected: using GROQ API for LLM calls")
+else:
+    print("GROQ_API_KEY not found: falling back to local Ollama")
 
 app = FastAPI(title="Prompt-Free AI Agent")
 
@@ -54,8 +67,44 @@ def evaluate_rules(output: str):
         "accuracy": accuracy
     }
 
-# -------------------- OLLAMA CALL --------------------
-def call_ollama(prompt: str) -> str:
+# -------------------- LLM CALLS (GROQ + Ollama fallback) --------------------
+def call_groq(prompt: str) -> str:
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise Exception("GROQ_API_KEY is not set in the environment")
+
+    api_url = "https://api.groq.com/openai/v1/chat/completions"
+    model = os.getenv("GROQ_MODEL", "llama3-70b-8192")
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "user", "content": prompt}
+        ],
+        "temperature": 0.7,
+        "max_tokens": int(os.getenv("GROQ_MAX_TOKENS", "512"))
+    }
+
+    try:
+        response = requests.post(api_url, headers=headers, json=payload, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+
+        return data["choices"][0]["message"]["content"]
+
+    except requests.exceptions.HTTPError as e:
+        raise Exception(f"Groq API error: {response.text}")
+    except requests.exceptions.Timeout:
+        raise Exception("Groq request timed out.")
+    except KeyError:
+        raise Exception(f"Unexpected Groq response format: {data}")
+
+def call_local_ollama(prompt: str) -> str:
     try:
         response = requests.post(
             "http://localhost:11434/api/generate",
@@ -68,7 +117,7 @@ def call_ollama(prompt: str) -> str:
         )
         response.raise_for_status()
         data = response.json()
-        
+
         # Handle different response formats
         if "response" in data:
             return data["response"]
@@ -76,13 +125,20 @@ def call_ollama(prompt: str) -> str:
             return data["message"].get("content", "")
         else:
             raise KeyError(f"Unexpected response format: {list(data.keys())}")
-            
+
     except requests.exceptions.ConnectionError:
         raise Exception("Ollama is not running. Please install and start Ollama: https://ollama.ai/")
     except requests.exceptions.Timeout:
         raise Exception("Ollama request timed out. Please check if Ollama is responding.")
     except KeyError as e:
         raise Exception(f"Ollama returned unexpected format: {str(e)}")
+
+
+def call_llm(prompt: str) -> str:
+    # Prefer GROQ if API key is present, otherwise fallback to local Ollama
+    if os.getenv("GROQ_API_KEY"):
+        return call_groq(prompt)
+    return call_local_ollama(prompt)
 
 # -------------------- MAIN AGENT --------------------
 @app.post("/agent/run")
@@ -119,7 +175,7 @@ def run_agent(payload: Dict[str, Any]):
 
         while iterations < MAX_ITERATIONS:
             iterations += 1
-            output = call_ollama(base_prompt)
+            output = call_llm(base_prompt)
             evaluation = evaluate_rules(output)
             
             # Store this iteration's details
@@ -166,5 +222,39 @@ def run_agent(payload: Dict[str, Any]):
             "violations": evaluation["violations"],
             "iteration_history": iteration_history  # Include full history
         }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/agent/diagnostic")
+def agent_diagnostic():
+    try:
+        groq_present = bool(os.getenv("GROQ_API_KEY"))
+        backend = "groq" if groq_present else "ollama"
+        key_preview = None
+        if groq_present:
+            k = os.getenv("GROQ_API_KEY") or ""
+            key_preview = (k[:6] + "..." + k[-6:]) if len(k) > 12 else "*****"
+
+        return {
+            "backend": backend,
+            "groq_key_present": groq_present,
+            "groq_key_preview": key_preview
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/agent/test_groq")
+def agent_test_groq():
+    """Temporary diagnostic endpoint: calls Groq directly with a small test prompt
+    and returns the raw response or error to help debugging."""
+    try:
+        if not os.getenv("GROQ_API_KEY"):
+            raise Exception("GROQ_API_KEY not set; cannot test Groq")
+
+        sample_prompt = "Say hello from Groq. Respond with short plain text."
+        resp = call_groq(sample_prompt)
+        return {"ok": True, "raw_response": resp}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

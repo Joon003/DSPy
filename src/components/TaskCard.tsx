@@ -78,7 +78,7 @@ export const TaskCard = ({ task, onDelete, onClick }: TaskCardProps) => {
                     </div>
 
                     {/* Violations if any */}
-                    {task.violations.length > 0 && (
+                    {task.violations && task.violations.length > 0 && (
                         <div className="flex items-start gap-2 text-sm text-muted-foreground">
                             <AlertCircle className="h-4 w-4 mt-0.5 text-amber-500 flex-shrink-0" />
                             <span className="line-clamp-1">
